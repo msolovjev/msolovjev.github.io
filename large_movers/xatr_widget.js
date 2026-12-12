@@ -19,6 +19,9 @@ function createXatrWidget(opts){
   const headers = document.querySelectorAll("#" + tableId + " th.sortable");
   const stFilter = opts.stFilter || createSectorThemeFilter(ROWS, opts.sectorSelId, opts.themeSelId);
   const sectorColors = opts.sectorColors || {};
+  // "Small caps: DV > 200M" checkbox (optional): hides rows the publisher marked thin
+  // (marketCap < 300M and the day's dollar volume <= 200M, last_day_movers.py SMALL_CAP_*).
+  const liquidOnly = opts.liquidId ? document.getElementById(opts.liquidId) : null;
 
   function fmtCap(v){
     if (v == null || isNaN(v)) return "—";
@@ -88,7 +91,9 @@ function createXatrWidget(opts){
     const max = parseCap(capMax.value);
     const minXatrVal = minXatr.value.trim() === "" ? null : parseFloat(minXatr.value);
 
+    const hideThin = liquidOnly && liquidOnly.checked;
     const filtered = ROWS.filter(r => {
+      if (hideThin && r.thin) return false;
       if (min != null && (r.marketCap == null || r.marketCap < min)) return false;
       if (max != null && (r.marketCap == null || r.marketCap > max)) return false;
       if (minXatrVal != null && !isNaN(minXatrVal) && (r.xatr == null || r.xatr <= minXatrVal)) return false;
@@ -124,6 +129,7 @@ function createXatrWidget(opts){
   capMin.addEventListener("input", render);
   capMax.addEventListener("input", render);
   minXatr.addEventListener("input", render);
+  if (liquidOnly) liquidOnly.addEventListener("change", render);
   if (opts.stFilter){
     opts.stFilter.onChange(render);
   } else {

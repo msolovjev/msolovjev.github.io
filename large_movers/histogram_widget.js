@@ -17,6 +17,9 @@ function createHistogramWidget(opts){
   const rowCount = document.getElementById(opts.rowCountId);
   const stFilter = opts.stFilter || createSectorThemeFilter(DATA, opts.sectorSelId, opts.themeSelId);
   const sectorColors = opts.sectorColors || {};
+  // "Small caps: DV > 200M" checkbox (optional): hides rows the publisher marked thin
+  // (marketCap < 300M and the day's dollar volume <= 200M, last_day_movers.py SMALL_CAP_*).
+  const liquidOnly = opts.liquidId ? document.getElementById(opts.liquidId) : null;
 
   // Color already carries the sign, so the "+" is dropped when showPlus is
   // false (Overview page) -- a plain space keeps the digits aligned in the
@@ -44,7 +47,8 @@ function createHistogramWidget(opts){
   function hideTip(){ tip.classList.remove("show"); }
 
   function render(){
-    const filtered = DATA.filter(d => stFilter.matches(d));
+    const hideThin = liquidOnly && liquidOnly.checked;
+    const filtered = DATA.filter(d => !(hideThin && d.thin) && stFilter.matches(d));
     const n = topN.value === "all" ? filtered.length : parseInt(topN.value, 10);
     const shown = filtered.slice(0, n).sort((a, b) => b.value - a.value);
     const maxAbs = Math.max(...shown.map(d => Math.abs(d.value))) * 1.08;
@@ -101,6 +105,7 @@ function createHistogramWidget(opts){
   }
 
   topN.addEventListener("change", render);
+  if (liquidOnly) liquidOnly.addEventListener("change", render);
   if (opts.stFilter){
     opts.stFilter.onChange(render);
   } else {
