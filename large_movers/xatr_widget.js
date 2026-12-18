@@ -19,8 +19,8 @@ function createXatrWidget(opts){
   const headers = document.querySelectorAll("#" + tableId + " th.sortable");
   const stFilter = opts.stFilter || createSectorThemeFilter(ROWS, opts.sectorSelId, opts.themeSelId);
   const sectorColors = opts.sectorColors || {};
-  // "Small caps: DV > 200M" checkbox (optional): hides rows the publisher marked thin
-  // (marketCap < 300M and the day's dollar volume <= 200M, last_day_movers.py SMALL_CAP_*).
+  // "DV and RVOL filter" checkbox (optional): hides rows the publisher marked thin (the day's dollar
+  // volume at or below the market-cap tier's floor, RVOL <= 1 from 100B up; last_day_movers.py LIQUID_*).
   const liquidOnly = opts.liquidId ? document.getElementById(opts.liquidId) : null;
 
   function fmtCap(v){
