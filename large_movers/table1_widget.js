@@ -16,6 +16,8 @@ function createTable1Widget(opts){
   const capMax = document.getElementById(opts.capMaxId);
   const minRvol = document.getElementById(opts.minRvolId);
   const day1Only = document.getElementById(opts.day1Id);
+  // "Show ETFs" checkbox (optional, on by default): unticked, rows the publisher marked etf are hidden.
+  const showEtf = opts.etfId ? document.getElementById(opts.etfId) : null;
   const rowCount = document.getElementById(opts.rowCountId);
   const headers = document.querySelectorAll("#" + tableId + " th.sortable");
   const stFilter = opts.stFilter || createSectorThemeFilter(ROWS, opts.sectorSelId, opts.themeSelId);
@@ -103,6 +105,7 @@ function createTable1Widget(opts){
     const max = parseCap(capMax.value);
     const minRvolVal = minRvol.value.trim() === "" ? null : parseFloat(minRvol.value);
     const day1 = day1Only.checked;
+    const hideEtf = showEtf && !showEtf.checked;
 
     const filtered = ROWS.filter(r => {
       if (both && !(r.dr_atr_plus === 1 && r.rvol_plus === 1)) return false;
@@ -110,6 +113,7 @@ function createTable1Widget(opts){
       if (max != null && (r.marketCap == null || r.marketCap > max)) return false;
       if (minRvolVal != null && !isNaN(minRvolVal) && (r.rvol == null || r.rvol <= minRvolVal)) return false;
       if (day1 && r.day1_signal == null) return false;
+      if (hideEtf && r.etf) return false;
       if (!stFilter.matches(r)) return false;
       return true;
     }).sort(compareRows);
@@ -157,6 +161,7 @@ function createTable1Widget(opts){
   capMax.addEventListener("input", render);
   minRvol.addEventListener("input", render);
   day1Only.addEventListener("change", render);
+  if (showEtf) showEtf.addEventListener("change", render);
   if (opts.stFilter){
     opts.stFilter.onChange(render);
   } else {

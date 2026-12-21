@@ -20,6 +20,8 @@ function createHistogramWidget(opts){
   // "DV and RVOL filter" checkbox (optional): hides rows the publisher marked thin (the day's dollar
   // volume at or below the market-cap tier's floor, RVOL <= 1 from 100B up; last_day_movers.py LIQUID_*).
   const liquidOnly = opts.liquidId ? document.getElementById(opts.liquidId) : null;
+  // "Show ETFs" checkbox (optional, on by default): unticked, rows the publisher marked etf are hidden.
+  const showEtf = opts.etfId ? document.getElementById(opts.etfId) : null;
 
   // Color already carries the sign, so the "+" is dropped when showPlus is
   // false (Overview page) -- a plain space keeps the digits aligned in the
@@ -48,7 +50,8 @@ function createHistogramWidget(opts){
 
   function render(){
     const hideThin = liquidOnly && liquidOnly.checked;
-    const filtered = DATA.filter(d => !(hideThin && d.thin) && stFilter.matches(d));
+    const hideEtf = showEtf && !showEtf.checked;
+    const filtered = DATA.filter(d => !(hideThin && d.thin) && !(hideEtf && d.etf) && stFilter.matches(d));
     const n = topN.value === "all" ? filtered.length : parseInt(topN.value, 10);
     const shown = filtered.slice(0, n).sort((a, b) => b.value - a.value);
     const maxAbs = Math.max(...shown.map(d => Math.abs(d.value))) * 1.08;
@@ -106,6 +109,7 @@ function createHistogramWidget(opts){
 
   topN.addEventListener("change", render);
   if (liquidOnly) liquidOnly.addEventListener("change", render);
+  if (showEtf) showEtf.addEventListener("change", render);
   if (opts.stFilter){
     opts.stFilter.onChange(render);
   } else {
