@@ -22,6 +22,8 @@ function createXatrWidget(opts){
   // "DV and RVOL filter" checkbox (optional): hides rows the publisher marked thin (the day's dollar
   // volume at or below the market-cap tier's floor, RVOL <= 1 from 100B up; last_day_movers.py LIQUID_*).
   const liquidOnly = opts.liquidId ? document.getElementById(opts.liquidId) : null;
+  // "Show ETFs" checkbox (optional, on by default): unticked, rows the publisher marked etf are hidden.
+  const showEtf = opts.etfId ? document.getElementById(opts.etfId) : null;
 
   function fmtCap(v){
     if (v == null || isNaN(v)) return "—";
@@ -92,8 +94,10 @@ function createXatrWidget(opts){
     const minXatrVal = minXatr.value.trim() === "" ? null : parseFloat(minXatr.value);
 
     const hideThin = liquidOnly && liquidOnly.checked;
+    const hideEtf = showEtf && !showEtf.checked;
     const filtered = ROWS.filter(r => {
       if (hideThin && r.thin) return false;
+      if (hideEtf && r.etf) return false;
       if (min != null && (r.marketCap == null || r.marketCap < min)) return false;
       if (max != null && (r.marketCap == null || r.marketCap > max)) return false;
       if (minXatrVal != null && !isNaN(minXatrVal) && (r.xatr == null || r.xatr <= minXatrVal)) return false;
@@ -130,6 +134,7 @@ function createXatrWidget(opts){
   capMax.addEventListener("input", render);
   minXatr.addEventListener("input", render);
   if (liquidOnly) liquidOnly.addEventListener("change", render);
+  if (showEtf) showEtf.addEventListener("change", render);
   if (opts.stFilter){
     opts.stFilter.onChange(render);
   } else {
