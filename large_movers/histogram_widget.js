@@ -38,20 +38,12 @@ function createHistogramWidget(opts){
     return v.toFixed(0) + " mkt cap";
   }
 
-  // Ticker tooltip line: the day's dollar volume and RVOL (published 'dv' / 'rvol').
-  function fmtDvRvol(d){
-    const dv = d.dv == null || isNaN(d.dv) ? "n/a"
-      : d.dv >= 1e9 ? (d.dv/1e9).toFixed(2) + "B" : d.dv >= 1e6 ? (d.dv/1e6).toFixed(1) + "M" : (d.dv/1e3).toFixed(0) + "K";
-    const rv = d.rvol == null || isNaN(d.rvol) ? "n/a" : d.rvol.toFixed(2);
-    return "DV " + dv + " · RVOL " + rv;
-  }
-
   function showTip(el, d){
     const r = el.getBoundingClientRect();
     tip.style.left = (r.left + r.width / 2) + "px";
     tip.style.top = r.top + "px";
     tipVal.textContent = fmtPct(d.value);
-    tipMeta.textContent = d.symbol + " — " + fmtCap(d.marketCap) + "\n" + fmtDvRvol(d);
+    tipMeta.textContent = d.symbol + " — " + fmtCap(d.marketCap);
     tip.classList.add("show");
   }
   function hideTip(){ tip.classList.remove("show"); }

@@ -35,14 +35,6 @@ function createXatrWidget(opts){
     return v.toFixed(0);
   }
 
-  // Ticker tooltip line: the day's dollar volume and RVOL (published 'dv' / 'rvol').
-  function fmtDvRvol(d){
-    const dv = d.dv == null || isNaN(d.dv) ? "n/a"
-      : d.dv >= 1e9 ? (d.dv/1e9).toFixed(2) + "B" : d.dv >= 1e6 ? (d.dv/1e6).toFixed(1) + "M" : (d.dv/1e3).toFixed(0) + "K";
-    const rv = d.rvol == null || isNaN(d.rvol) ? "n/a" : d.rvol.toFixed(2);
-    return "DV " + dv + " · RVOL " + rv;
-  }
-
   function parseCap(s){
     s = (s || "").trim().toUpperCase();
     if (!s) return null;
@@ -122,7 +114,6 @@ function createXatrWidget(opts){
       const tdSym = document.createElement("td");
       tdSym.className = "sym";
       tdSym.innerHTML = r.symbol + sectorDotsHTML(r.themes, sectorColors);
-      tdSym.title = r.symbol + " — " + fmtDvRvol(r);
 
       const tdCap = document.createElement("td");
       tdCap.className = "num n";
