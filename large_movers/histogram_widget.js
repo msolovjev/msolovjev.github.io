@@ -23,6 +23,12 @@ function createHistogramWidget(opts){
   // "Show ETFs" checkbox (optional, on by default): unticked, rows the publisher marked etf are hidden.
   const showEtf = opts.etfId ? document.getElementById(opts.etfId) : null;
 
+  // RS Rating column (optional, 20-day charts): the published 'rs_rating', 1-99 against all stocks; ETFs and
+  // stocks with less than a year of bars have none.
+  const showRs = !!opts.showRs;
+  const RS_TITLE = "RS Rating: 12-month price performance, the newest quarter counted double, ranked against " +
+    "all US stocks. 99 = strongest, 1 = weakest. None for ETFs and stocks listed less than a year";
+
   // Color already carries the sign, so the "+" is dropped when showPlus is
   // false (Overview page) -- a plain space keeps the digits aligned in the
   // monospace value column instead of "−" hanging one column further right.
@@ -65,6 +71,13 @@ function createHistogramWidget(opts){
     const maxAbs = Math.max(...shown.map(d => Math.abs(d.value))) * 1.08;
 
     chart.innerHTML = "";
+    chart.classList.toggle("has-rs", showRs);
+    if (showRs){
+      const head = document.createElement("div");
+      head.className = "rs-row rs-colhead";
+      head.innerHTML = `<div>Symbol</div><div class="rs-rating" title="${RS_TITLE}">RS</div><div class="rs-colhead-val">% change</div>`;
+      chart.appendChild(head);
+    }
     shown.forEach(d => {
       const pct = (Math.abs(d.value) / maxAbs * 100).toFixed(2);
       const isPos = d.value >= 0;
@@ -101,7 +114,14 @@ function createHistogramWidget(opts){
         negHalf.append(val, bar);
       }
       track.append(negHalf, posHalf);
-      row.append(label, track);
+      row.append(label);
+      if (showRs){
+        const rs = document.createElement("div");
+        rs.className = "rs-rating";
+        rs.textContent = d.rs_rating == null ? "–" : d.rs_rating;
+        row.append(rs);
+      }
+      row.append(track);
       chart.appendChild(row);
 
       const onEnter = () => { row.classList.add("is-active"); showTip(bar, d); };
