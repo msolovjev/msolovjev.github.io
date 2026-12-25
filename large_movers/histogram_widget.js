@@ -23,11 +23,11 @@ function createHistogramWidget(opts){
   // "Show ETFs" checkbox (optional, on by default): unticked, rows the publisher marked etf are hidden.
   const showEtf = opts.etfId ? document.getElementById(opts.etfId) : null;
 
-  // RS Rating column (optional, 20-day charts): the published 'rs_rating', 1-99 against all stocks; ETFs and
-  // stocks with less than a year of bars have none.
+  // RS Rating column (optional, 20-day charts): the published 'rs_rating', 1-99 against all stocks (an ETF: the place
+  // it would take among them); symbols with less than a year of bars have none.
   const showRs = !!opts.showRs;
   const RS_TITLE = "RS Rating: 12-month price performance, the newest quarter counted double, ranked against " +
-    "all US stocks. 99 = strongest, 1 = weakest. None for ETFs and stocks listed less than a year";
+    "all US stocks. 99 = strongest, 1 = weakest. ETFs: their place among the stocks. None when listed less than a year";
 
   // Color already carries the sign, so the "+" is dropped when showPlus is
   // false (Overview page) -- a plain space keeps the digits aligned in the
