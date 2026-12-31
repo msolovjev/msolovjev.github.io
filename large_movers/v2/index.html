@@ -489,17 +489,22 @@ code{
 .gh .count{ margin-left: auto; font: 12px "IBM Plex Mono", monospace; color: var(--muted); }
 .gh .sub{ flex-basis: 100%; font-size: 12px; color: var(--muted); }
 .list{ padding: 8px 16px 12px; }
-.r{ display: grid; grid-template-columns: 92px 28px minmax(0, 1fr); gap: 8px; align-items: center; height: 26px; font-size: 13px; }
-.r.nors{ grid-template-columns: 92px minmax(0, 1fr); }
-.r .rs-track{ height: 18px; }
-.r .rs-bar{ height: 14px; }
-.r .rs-track::before{ top: -4px; bottom: -4px; }
-.r .rs-value{ font-size: 12px; }
+.r{ display: grid; grid-template-columns: 74px 22px minmax(0, 1fr); gap: 8px; align-items: center; height: 26px; font-size: 13px; }
+.r.nors{ grid-template-columns: 74px minmax(0, 1fr); }
+/* v2_widget.js layoutBars() places these: one scale per list, the number inside its bar when it fits */
+.bt{ position: relative; height: 18px; }
+.bz{ position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--rule-strong); }
+.bb{ position: absolute; top: 0; height: 18px; background: var(--pos); border-radius: 0 4px 4px 0; }
+.bb.neg{ background: var(--neg); border-radius: 4px 0 0 4px; }
+.bv{ position: absolute; top: 0; line-height: 18px; white-space: nowrap; font: 600 12px/18px "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; color: var(--pos); }
+.bv.neg{ color: var(--neg); }
+.bv.in{ color: #0b1411; }
 .r .rs-rating{ font-size: 12px; }
 .r .s{ display: flex; align-items: center; min-width: 0; white-space: nowrap; overflow: hidden; }
 .sym-text{ font-weight: 600; }
 .t{ font-size: 13px; }
 .t td, .t thead th{ padding: 5px 6px; }
+.t td.sym{ white-space: nowrap; }
 .t tbody tr:nth-child(odd){ background: none; }
 .t tbody tr:hover, .r:hover{ background: var(--surface-2); }
 .th-btn{ font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
@@ -507,13 +512,13 @@ code{
 .more{ border: 0; background: none; color: var(--accent); font: 600 12.5px "Public Sans", sans-serif; cursor: pointer; padding: 6px 0 0; }
 .none{ color: var(--muted); font-size: 13px; padding: 8px 0; }
 .mx{ overflow-x: auto; }
-.mxg{ display: grid; grid-template-columns: 150px repeat(4, minmax(250px, 1fr)); min-width: 1190px; }
+.mxg{ display: grid; grid-template-columns: 112px repeat(2, minmax(264px, 1.2fr)) minmax(232px, 1fr) minmax(290px, 1.1fr); min-width: 1162px; }
 .mxg > div{ border-bottom: 1px solid var(--rule); border-right: 1px solid var(--rule); min-width: 0; }
 .mxg > div:nth-child(5n){ border-right: 0; }
 .mxg > div:nth-last-child(-n+5){ border-bottom: 0; }
 .mxh{ padding: 12px 16px; font-weight: 600; font-size: 13.5px; }
 .mxh small{ display: block; font-weight: 400; color: var(--muted); margin-top: 2px; }
-.mxr{ padding: 14px 16px; display: flex; flex-direction: column; gap: 5px; align-items: flex-start; font-size: 12px; color: var(--muted); }
+.mxr{ padding: 14px 12px; display: flex; flex-direction: column; gap: 5px; align-items: flex-start; font-size: 12px; color: var(--muted); }
 .mxr a.gname{ font: 700 17px "Public Sans", system-ui, sans-serif; color: var(--accent); text-decoration: none; }
 .mxr a:hover{ text-decoration: underline; text-underline-offset: 3px; }
 .gear{ margin-left: auto; flex: none; width: 28px; height: 28px; display: inline-grid; place-items: center; align-self: center; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
@@ -566,8 +571,8 @@ code{
   <main id="main"></main>
   <div class="pop" id="pop" role="dialog" aria-labelledby="popTitle" hidden></div>
   <div class="foot">
-    <span>Bars: 20-day and 5-day lists take the largest moves up or down; bar lengths compare within one list</span>
-    <span>Generated 2026-12-31 12:53 Russia TZ 2 Standard Time &middot; <code>finviz/publish_v2.py</code></span>
+    <span>Bars: 20-day and 5-day lists take the largest moves up or down; bar lengths are to scale within one list</span>
+    <span>Generated 2026-12-31 13:14 Russia TZ 2 Standard Time &middot; <code>finviz/publish_v2.py</code></span>
   </div>
 </div>
 <script>
@@ -664,16 +669,43 @@ const LM_ROWS = [["A",52180069522,2,6.8,1.81,1.45459,0.3046,0.38,0.83,90,9600666
       + "</tbody></table>";
   }
   function bars(list, m) {
-    const max = Math.max(...list.map(r => Math.abs(r[m]))) || 1, rs = m === "d20";
-    return [...list].sort((a, b) => b[m] - a[m]).map(r => {
-      const up = r[m] >= 0;
-      const bar = `<div class="rs-bar" style="width:${(Math.abs(r[m]) / max * 62).toFixed(1)}%"></div>`;
-      const val = `<span class="rs-value">${pct(r[m])}</span>`;
+    const rs = m === "d20";
+    return '<div class="bars">' + [...list].sort((a, b) => b[m] - a[m]).map(r => {
+      const neg = r[m] < 0 ? " neg" : "";
       return `<div class="r${rs ? "" : " nors"}" title="${tip(r)}"><div class="s"><span class="sym-text">${esc(r.s)}</span>${dots(r)}</div>`
         + (rs ? `<div class="rs-rating" title="RS Rating">${r.rs ?? "–"}</div>` : "")
-        + `<div class="rs-track"><div class="rs-half neg">${up ? "" : val + bar}</div><div class="rs-half pos">${up ? bar + val : ""}</div></div></div>`;
-    }).join("");
+        + `<div class="bt" data-v="${r[m]}"><i class="bz"></i><i class="bb${neg}"></i><span class="bv${neg}">${barPct(r[m])}</span></div></div>`;
+    }).join("") + "</div>";
   }
+  // Whole percents from 100 up: a shorter number leaves more of a narrow cell to the bars.
+  const barPct = v => Math.abs(v) >= 99.95 ? (v < 0 ? "−" : "") + Math.abs(v).toFixed(0) + "%" : pct(v);
+  // Every bar of a list on one linear scale, the longest that leaves each number its place: inside its bar, or beside
+  // it when the bar is too short. The zero line stands where the falls' side ends (at the left edge without any).
+  function layoutBars() {
+    const lists = [...document.querySelectorAll(".bars")].map(el => ({
+      width: el.querySelector(".bt").clientWidth,
+      rows: [...el.querySelectorAll(".bt")].map(t => ({ t, v: +t.dataset.v, w: t.lastChild.offsetWidth })),
+    }));  // all the reading before any writing: one reflow
+    const PAD = 5, GAP = 4;
+    for (const { width, rows } of lists) {
+      const inside = (r, k) => Math.abs(r.v) * k >= r.w + 2 * PAD;
+      const need = (k, neg) => Math.max(0, ...rows.filter(r => r.v < 0 === neg)
+        .map(r => Math.abs(r.v) * k + (inside(r, k) ? 0 : GAP + r.w)));
+      let k = width / Math.max(...rows.map(r => Math.abs(r.v)), 1e-9);
+      for (let i = 0; i < 400 && need(k, true) + need(k, false) > width; i++) k *= 0.98;
+      const zero = Math.round(need(k, true));
+      for (const r of rows) {
+        const len = Math.max(1, Math.abs(r.v) * k), neg = r.v < 0, isIn = inside(r, k), [axis, bar, val] = r.t.children;
+        axis.style.left = zero + "px";
+        bar.style.width = len + "px";
+        bar.style.left = (neg ? zero - len : zero) + "px";
+        val.classList.toggle("in", isIn);
+        const x = isIn ? len - PAD - r.w : len + GAP;  // from zero to the number's near edge
+        val.style.left = (neg ? zero - x - r.w : zero + x) + "px";
+      }
+    }
+  }
+
   function block(all, g, m, n) {
     const full = n === FULL_ROWS, top = filters[m].top;
     if (top) n = top === "all" ? Infinity : +top;  // the gear's Show
@@ -693,7 +725,8 @@ const LM_ROWS = [["A",52180069522,2,6.8,1.81,1.45459,0.3046,0.38,0.83,90,9600666
     return `<button type="button" class="gear${changed(m) ? " changed" : ""}" data-gear="${m}" title="${label}" aria-label="${label}" aria-haspopup="dialog" aria-expanded="${popFor === m}">${GEAR}</button>`;
   }
 
-  function render() {
+  function render() { draw(); layoutBars(); }
+  function draw() {
     const cur = LM_GROUPS.findIndex(g => "#" + g.id === location.hash), pools = LM_GROUPS.map((_, g) => rows(g));
     $("views").innerHTML = `<a href="#" class="${cur < 0 ? "on" : ""}"${cur < 0 ? ' aria-current="page"' : ""}>All groups</a>` + LM_GROUPS.map((g, i) =>
       `<a href="#${g.id}" class="${i === cur ? "on" : ""}"${i === cur ? ' aria-current="page"' : ""}>${esc(g.name)}</a>`).join("");
@@ -785,6 +818,11 @@ const LM_ROWS = [["A",52180069522,2,6.8,1.81,1.45459,0.3046,0.38,0.83,90,9600666
     render();
     document.querySelector(sel)?.focus({ preventScroll: true });
   });
+  let seenWidth = 0;
+  new ResizeObserver(([e]) => {
+    if (e.contentRect.width !== seenWidth) { seenWidth = e.contentRect.width; layoutBars(); }
+  }).observe($("main"));
+  document.fonts?.ready.then(layoutBars);  // the numbers' widths change with the font
   addEventListener("hashchange", () => { closePop(false); render(); scrollTo(0, 0); });
   render();
 })();
