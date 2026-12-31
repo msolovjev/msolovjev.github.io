@@ -492,9 +492,9 @@ code{
 .cards{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .gh{ display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; padding: 14px 18px 10px; border-bottom: 1px solid var(--rule); }
 .gh .count{ margin-left: auto; font: 12px "IBM Plex Mono", monospace; color: var(--muted); }
-.gh .sub{ flex-basis: 100%; font-size: 12px; color: var(--muted); }
+.gh .sub{ flex-basis: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: var(--muted); }
 .list{ padding: 8px 16px 12px; }
-.r{ display: grid; grid-template-columns: 74px 22px minmax(0, 1fr); gap: 8px; align-items: center; height: 26px; font-size: 13px; }
+.r{ display: grid; grid-template-columns: 74px 22px minmax(0, 1fr); gap: 8px; align-items: center; height: var(--row); font-size: 13px; }
 .r.nors{ grid-template-columns: 74px minmax(0, 1fr); }
 /* v2_widget.js layoutBars() places these: one scale per list, the number inside its bar when it fits */
 .bt{ position: relative; height: 18px; }
@@ -507,8 +507,15 @@ code{
 .r .rs-rating{ font-size: 12px; }
 .r .s{ display: flex; align-items: center; min-width: 0; white-space: nowrap; overflow: hidden; }
 .sym-text{ font-weight: 600; }
-.t{ font-size: 13px; }
-.t td, .t thead th{ padding: 5px 6px; }
+/* bars and tables alike: the four lists of a group line up row by row */
+.list{ --row: 27px; }
+.t{ font-size: 13px; border-collapse: separate; border-spacing: 0; }
+.t td, .t thead th{ box-sizing: border-box; height: var(--row); line-height: 18px; }
+.rh > div{ font: 500 10.5px/18px "IBM Plex Mono", ui-monospace, monospace; letter-spacing: 0.02em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.rh > .num{ text-align: right; }
+.r.rh{ border-bottom: 1px solid var(--rule-strong); }
+.r.rh:hover{ background: none; }
+.t td, .t thead th{ padding: 0 6px; }
 .t td.sym{ white-space: nowrap; }
 .t tbody tr:nth-child(odd){ background: none; }
 .t tbody tr:hover, .r:hover{ background: var(--surface-2); }
@@ -545,7 +552,7 @@ code{
 .pop .caps span:first-child{ margin-right: auto; }
 .pop .hint{ font-size: 11.5px; color: var(--muted); }
 .pop button{ border: 0; background: none; color: var(--accent); font: 600 12.5px "Public Sans", sans-serif; cursor: pointer; padding: 2px; }
-.mxg .t td, .mxg .t thead th{ padding: 5px 3px; }
+.mxg .t td, .mxg .t thead th{ padding: 0 3px; }
 .mxg .t th:first-child, .mxg .t td:first-child{ padding-left: 0; }
 .mxg .t th:last-child, .mxg .t td:last-child{ padding-right: 0; }
 .mxg .t thead th{ letter-spacing: 0.02em; }
@@ -582,7 +589,7 @@ code{
   <div class="pop" id="pop" role="dialog" aria-labelledby="popTitle" hidden></div>
   <div class="foot">
     <span>Bars: 20-day and 5-day lists take the largest moves up or down; bar lengths are to scale within one list</span>
-    <span>Generated 2026-12-31 13:37 Russia TZ 2 Standard Time &middot; <code>finviz/publish_v2.py</code></span>
+    <span>Generated 2026-12-31 13:42 Russia TZ 2 Standard Time &middot; <code>finviz/publish_v2.py</code></span>
   </div>
 </div>
 <script>
@@ -604,7 +611,7 @@ const LM_ROWS = [["A",52180069522,2,6.8,1.81,1.45459,0.3046,0.38,0.83,90,9600666
     d20: ["20-day % change", "from the 20-day low or high"],
     d5: ["5-day % change", "from the 5-day low or high"],
     xatr: ["xATR", () => "5-day range against ATR" + (filters.xatr.min.trim() && number(filters.xatr.min) != null ? `, above ${number(filters.xatr.min)}` : "")],
-    sig: ["DR/ATR and RVOL", () => `day's range above ATR ${filters.sig.both ? "and" : "or"} volume above average`],
+    sig: ["DR/ATR and RVOL", () => `${filters.sig.both ? "both" : "at least one"} above 1`],
   };
   const TABLES = {
     xatr: [["s", "Symbol"], ["cap", "Mkt cap"], ["xatr", "xATR"], ["chg", "Day"]],
@@ -682,7 +689,7 @@ const LM_ROWS = [["A",52180069522,2,6.8,1.81,1.45459,0.3046,0.38,0.83,90,9600666
   }
   function bars(list, m) {
     const rs = m === "d20";
-    return '<div class="bars">' + [...list].sort((a, b) => b[m] - a[m]).map(r => {
+    return `<div class="bars"><div class="r rh${rs ? "" : " nors"}"><div>Symbol</div>${rs ? '<div class="num">RS</div>' : ""}<div class="num">% change</div></div>` + [...list].sort((a, b) => b[m] - a[m]).map(r => {
       const neg = r[m] < 0 ? " neg" : "";
       return `<div class="r${rs ? "" : " nors"}" title="${tip(r)}"><div class="s"><span class="sym-text">${esc(r.s)}</span>${dots(r)}</div>`
         + (rs ? `<div class="rs-rating" title="RS Rating">${r.rs ?? "–"}</div>` : "")
