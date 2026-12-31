@@ -126,7 +126,7 @@ function createTable1Widget(opts){
 
       const tdSym = document.createElement("td");
       tdSym.className = "sym";
-      tdSym.innerHTML = r.symbol + sectorDotsHTML(r.themes, sectorColors);
+      tdSym.innerHTML = r.symbol + etfTagHTML(r) + sectorDotsHTML(r.themes, sectorColors);
 
       const tdCap = document.createElement("td");
       tdCap.className = "num n";

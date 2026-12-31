@@ -121,7 +121,7 @@ function createXatrWidget(opts){
 
       const tdSym = document.createElement("td");
       tdSym.className = "sym";
-      tdSym.innerHTML = r.symbol + sectorDotsHTML(r.themes, sectorColors);
+      tdSym.innerHTML = r.symbol + etfTagHTML(r) + sectorDotsHTML(r.themes, sectorColors);
       tdSym.title = r.symbol + " — " + fmtDvRvol(r);
 
       const tdCap = document.createElement("td");

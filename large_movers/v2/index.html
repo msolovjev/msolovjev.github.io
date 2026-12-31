@@ -269,6 +269,11 @@ h1{
 .sector-chip:hover{ border-color: var(--accent); }
 .sector-chip.active{ background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .chip-dot{ width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.etf-tag{
+  display: inline-block; flex: none; margin-left: 6px; padding: 0 3px; vertical-align: middle;
+  border: 1px solid var(--rule-strong); border-radius: 4px; color: var(--ink-2);
+  font: 500 10px/13px "Public Sans", system-ui, sans-serif;
+}
 .sym-dots{ display: inline-flex; align-items: center; gap: 4px; margin-left: 7px; vertical-align: middle; }
 
 /* ---------- chart (diverging horizontal histogram) ---------- */
@@ -577,7 +582,7 @@ code{
   <div class="pop" id="pop" role="dialog" aria-labelledby="popTitle" hidden></div>
   <div class="foot">
     <span>Bars: 20-day and 5-day lists take the largest moves up or down; bar lengths are to scale within one list</span>
-    <span>Generated 2026-12-31 13:30 Russia TZ 2 Standard Time &middot; <code>finviz/publish_v2.py</code></span>
+    <span>Generated 2026-12-31 13:37 Russia TZ 2 Standard Time &middot; <code>finviz/publish_v2.py</code></span>
   </div>
 </div>
 <script>
@@ -631,10 +636,12 @@ const LM_ROWS = [["A",52180069522,2,6.8,1.81,1.45459,0.3046,0.38,0.83,90,9600666
   const cap = v => v == null ? "–" : v >= 1e12 ? (v / 1e12).toFixed(2) + "T" : v >= 1e9 ? (v / 1e9).toFixed(1) + "B"
     : v >= 1e6 ? (v / 1e6).toFixed(0) + "M" : (v / 1e3).toFixed(0) + "K";
   const tip = r => esc(`${r.s}: mkt cap ${cap(r.cap)}, DV ${cap(r.dv)}, RVOL ${num(r.rvol, 2)}`);
+  // What follows a ticker: the etf mark and the sector dots.
   function dots(r) {
     const sectors = [...new Set(r.themes.map(t => t[0]))];
-    return sectors.length ? '<span class="sym-dots">' + sectors.map(s =>
-      `<span class="chip-dot" title="${esc(s)}" style="background:${LM_COLORS[s] || "var(--accent)"}"></span>`).join("") + "</span>" : "";
+    const etf = r.flags & ETF ? '<span class="etf-tag" title="Exchange-traded fund">etf</span>' : "";
+    return etf + (sectors.length ? '<span class="sym-dots">' + sectors.map(s =>
+      `<span class="chip-dot" title="${esc(s)}" style="background:${LM_COLORS[s] || "var(--accent)"}"></span>`).join("") + "</span>" : "");
   }
 
   function rows(g) {

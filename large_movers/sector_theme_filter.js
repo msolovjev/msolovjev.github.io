@@ -17,6 +17,21 @@ function sectorDotsHTML(themes, colors){
   ).join("") + "</span>";
 }
 
+// The small "etf" mark after an ETF's ticker (rows the publisher marked etf), in every table.
+function etfTagHTML(row){
+  return row.etf ? '<span class="etf-tag" title="Exchange-traded fund">etf</span>' : "";
+}
+
+// The page's one "Show ETFs" checkbox: every widget of the page gets its id (etfId). Its state is kept for the
+// browser tab, so the other pages open the same way. Call before the widgets are created.
+function initEtfCheckbox(id){
+  const box = document.getElementById(id), key = "lm-show-etfs";
+  try { box.checked = sessionStorage.getItem(key) !== "0"; } catch (e) { /* no storage: ticked */ }
+  box.addEventListener("change", () => {
+    try { sessionStorage.setItem(key, box.checked ? "1" : "0"); } catch (e) { /* this page only */ }
+  });
+}
+
 function createSectorThemeFilter(rows, sectorSelId, themeSelId){
   const sectorSel = document.getElementById(sectorSelId);
   const themeSel = document.getElementById(themeSelId);
