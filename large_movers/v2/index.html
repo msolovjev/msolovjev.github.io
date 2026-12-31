@@ -589,7 +589,7 @@ code{
   <div class="pop" id="pop" role="dialog" aria-labelledby="popTitle" hidden></div>
   <div class="foot">
     <span>Bars: 20-day and 5-day lists take the largest moves up or down; bar lengths are to scale within one list</span>
-    <span>Generated 2026-12-31 13:42 Russia TZ 2 Standard Time &middot; <code>finviz/publish_v2.py</code></span>
+    <span>Generated 2026-12-31 13:53 Russia TZ 2 Standard Time &middot; <code>finviz/publish_v2.py</code></span>
   </div>
 </div>
 <script>
@@ -607,11 +607,17 @@ const LM_ROWS = [["A",52180069522,2,6.8,1.81,1.45459,0.3046,0.38,0.83,90,9600666
   const KEYS = ["s", "cap", "g", "d20", "d5", "xatr", "rvol", "dra", "chg", "rs", "dv", "flags", "ok", "themes"];
   const ROWS = LM_ROWS.map(a => Object.fromEntries(KEYS.map((k, i) => [k, a[i]])));
   const SIGNAL = 1, BOTH = 2, DAY1 = 4, ETF = 8;  // publish_v2.py FLAG_*
+  // The signals the DR/ATR and RVOL list asks for (its gear): the menu's text, the text under the list's name.
+  const SIGNALS = {
+    both: ["Both above 1", "both above 1"],
+    any: ["At least one above 1", "at least one above 1"],
+    none: ["Not required", "signals not required"],
+  };
   const MEASURES = {
     d20: ["20-day % change", "from the 20-day low or high"],
     d5: ["5-day % change", "from the 5-day low or high"],
     xatr: ["xATR", () => "5-day range against ATR" + (filters.xatr.min.trim() && number(filters.xatr.min) != null ? `, above ${number(filters.xatr.min)}` : "")],
-    sig: ["DR/ATR and RVOL", () => `${filters.sig.both ? "both" : "at least one"} above 1`],
+    sig: ["DR/ATR and RVOL", () => SIGNALS[filters.sig.signals][1]],
   };
   const TABLES = {
     xatr: [["s", "Symbol"], ["cap", "Mkt cap"], ["xatr", "xATR"], ["chg", "Day"]],
@@ -622,7 +628,7 @@ const LM_ROWS = [["A",52180069522,2,6.8,1.81,1.45459,0.3046,0.38,0.83,90,9600666
     d20: { top: "", liquid: true, etf: true },
     d5: { top: "", liquid: true, etf: true },
     xatr: { liquid: true, etf: true, capMin: "", capMax: "", min: String(LM_MIN_XATR) },
-    sig: { both: true, day1: false, liquid: true, etf: true, capMin: "", capMax: "", min: "" },
+    sig: { signals: "both", day1: false, liquid: true, etf: true, capMin: "", capMax: "", min: "" },
   };
   const filters = structuredClone(DEFAULTS);
   const changed = m => Object.keys(DEFAULTS[m]).some(k => filters[m][k] !== DEFAULTS[m][k]);
@@ -661,7 +667,7 @@ const LM_ROWS = [["A",52180069522,2,6.8,1.81,1.45459,0.3046,0.38,0.83,90,9600666
     const f = filters[m], lo = money(f.capMin ?? ""), hi = money(f.capMax ?? ""), min = number(f.min ?? "");
     const x = pool.filter(r => (!f.liquid || r.ok) && (f.etf || !(r.flags & ETF))
       && (lo == null || (r.cap != null && r.cap >= lo)) && (hi == null || (r.cap != null && r.cap <= hi)));
-    if (m === "sig") return x.filter(r => (r.flags & (f.both ? BOTH : SIGNAL)) && (!f.day1 || (r.flags & DAY1))
+    if (m === "sig") return x.filter(r => (f.signals === "none" || (r.flags & (f.signals === "both" ? BOTH : SIGNAL))) && (!f.day1 || (r.flags & DAY1))
       && (min == null || r.rvol > min)).sort((a, b) => (b.rvol ?? -1) - (a.rvol ?? -1));
     if (m === "xatr") return x.filter(r => r.xatr != null && (min == null || r.xatr > min)).sort((a, b) => b.xatr - a.xatr);
     return x.filter(r => r[m] != null).sort((a, b) => Math.abs(b[m]) - Math.abs(a[m]));
@@ -774,7 +780,8 @@ const LM_ROWS = [["A",52180069522,2,6.8,1.81,1.45459,0.3046,0.38,0.83,90,9600666
     const own = String(LM_GROUPS.some(g => "#" + g.id === location.hash) ? FULL_ROWS : MATRIX_ROWS);  // this page's default
     if ("top" in f) html.push(`<label class="row">Show <select data-f="top"><option value="">Top ${own} (default)</option>`
       + ["10", "20", "30", "50", "100", "all"].filter(v => v !== own || f.top === v).map(v => `<option value="${v}"${f.top === v ? " selected" : ""}>${v === "all" ? "All" : "Top " + v}</option>`).join("") + "</select></label>");
-    if ("both" in f) html.push(check("both", "Both signals only (DR/ATR+ and RVOL+)"), check("day1", "Day1"));
+    if ("signals" in f) html.push(`<label class="row" title="DR/ATR above 1: the day's range beats the ATR. RVOL above 1: volume beats its 20-day average">Signals <select data-f="signals">`
+      + Object.entries(SIGNALS).map(([v, [label]]) => `<option value="${v}"${f.signals === v ? " selected" : ""}>${label}</option>`).join("") + "</select></label>", check("day1", "Day1"));
     html.push(check("liquid", "DV and RVOL filter", LM_GROUPS.map(g => `${g.name}: ${g.rule}`).join("\n")), check("etf", "Show ETFs"));
     if ("capMin" in f) html.push(`<div class="caps"><span>Mkt cap</span>${text("capMin", "Market cap from", "500M")}<span>to</span>${text("capMax", "Market cap to", "10B")}</div><span class="hint">K, M, B or T; hides symbols without a market cap</span>`);
     if (m === "xatr") html.push(`<label class="row">Min xATR ${text("min", "Min xATR", "1.5")}</label>`);
