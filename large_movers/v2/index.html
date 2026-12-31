@@ -577,7 +577,7 @@ code{
   <div class="pop" id="pop" role="dialog" aria-labelledby="popTitle" hidden></div>
   <div class="foot">
     <span>Bars: 20-day and 5-day lists take the largest moves up or down; bar lengths are to scale within one list</span>
-    <span>Generated 2026-12-31 13:15 Russia TZ 2 Standard Time &middot; <code>finviz/publish_v2.py</code></span>
+    <span>Generated 2026-12-31 13:30 Russia TZ 2 Standard Time &middot; <code>finviz/publish_v2.py</code></span>
   </div>
 </div>
 <script>
@@ -757,8 +757,9 @@ const LM_ROWS = [["A",52180069522,2,6.8,1.81,1.45459,0.3046,0.38,0.83,90,9600666
     const f = filters[m], check = (k, label, title = "") => `<label${title ? ` title="${esc(title)}"` : ""}><input type="checkbox" data-f="${k}"${f[k] ? " checked" : ""}> ${label}</label>`;
     const text = (k, label, hint) => `<input type="text" data-f="${k}" value="${esc(f[k])}" placeholder="${hint}" aria-label="${label}">`;
     const html = [`<div class="pop-head"><span id="popTitle">${MEASURES[m][0]}</span><button type="button" data-close>Close</button></div>`];
-    if ("top" in f) html.push(`<label class="row">Show <select data-f="top"><option value="">Top ${MATRIX_ROWS}, in a group ${FULL_ROWS}</option>`
-      + ["10", "20", "30", "50", "100", "all"].map(v => `<option value="${v}"${f.top === v ? " selected" : ""}>${v === "all" ? "All" : "Top " + v}</option>`).join("") + "</select></label>");
+    const own = String(LM_GROUPS.some(g => "#" + g.id === location.hash) ? FULL_ROWS : MATRIX_ROWS);  // this page's default
+    if ("top" in f) html.push(`<label class="row">Show <select data-f="top"><option value="">Top ${own} (default)</option>`
+      + ["10", "20", "30", "50", "100", "all"].filter(v => v !== own || f.top === v).map(v => `<option value="${v}"${f.top === v ? " selected" : ""}>${v === "all" ? "All" : "Top " + v}</option>`).join("") + "</select></label>");
     if ("both" in f) html.push(check("both", "Both signals only (DR/ATR+ and RVOL+)"), check("day1", "Day1"));
     html.push(check("liquid", "DV and RVOL filter", LM_GROUPS.map(g => `${g.name}: ${g.rule}`).join("\n")), check("etf", "Show ETFs"));
     if ("capMin" in f) html.push(`<div class="caps"><span>Mkt cap</span>${text("capMin", "Market cap from", "500M")}<span>to</span>${text("capMax", "Market cap to", "10B")}</div><span class="hint">K, M, B or T; hides symbols without a market cap</span>`);
