@@ -11,7 +11,9 @@ function createTable1Widget(opts){
   const ROWS = opts.rows;
   const tableId = opts.tableId;
   const tbody = document.getElementById(opts.tbodyId);
-  const bothOnly = document.getElementById(opts.bothOnlyId);
+  // Signals menu: both (DR/ATR and RVOL above 1), any (at least one of them) or none (not required: every symbol).
+  const signals = document.getElementById(opts.signalsId);
+  const hasSignal = r => r.dr_atr_plus === 1 || r.rvol_plus === 1;
   const capMin = document.getElementById(opts.capMinId);
   const capMax = document.getElementById(opts.capMaxId);
   const minRvol = document.getElementById(opts.minRvolId);
@@ -100,15 +102,16 @@ function createTable1Widget(opts){
   });
 
   function render(){
-    const both = bothOnly.checked;
+    const need = signals.value;
+    const pool = need === "none" ? ROWS : ROWS.filter(hasSignal);
     const min = parseCap(capMin.value);
     const max = parseCap(capMax.value);
     const minRvolVal = minRvol.value.trim() === "" ? null : parseFloat(minRvol.value);
     const day1 = day1Only.checked;
     const hideEtf = showEtf && !showEtf.checked;
 
-    const filtered = ROWS.filter(r => {
-      if (both && !(r.dr_atr_plus === 1 && r.rvol_plus === 1)) return false;
+    const filtered = pool.filter(r => {
+      if (need === "both" && !(r.dr_atr_plus === 1 && r.rvol_plus === 1)) return false;
       if (min != null && (r.marketCap == null || r.marketCap < min)) return false;
       if (max != null && (r.marketCap == null || r.marketCap > max)) return false;
       if (minRvolVal != null && !isNaN(minRvolVal) && (r.rvol == null || r.rvol <= minRvolVal)) return false;
@@ -153,10 +156,10 @@ function createTable1Widget(opts){
       tbody.appendChild(tr);
     }
 
-    rowCount.textContent = filtered.length + " / " + ROWS.length + " shown";
+    rowCount.textContent = filtered.length + " / " + pool.length + " shown";
   }
 
-  bothOnly.addEventListener("change", render);
+  signals.addEventListener("change", render);
   capMin.addEventListener("input", render);
   capMax.addEventListener("input", render);
   minRvol.addEventListener("input", render);
