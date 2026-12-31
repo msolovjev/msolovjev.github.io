@@ -540,6 +540,11 @@ code{
 .pop .caps span:first-child{ margin-right: auto; }
 .pop .hint{ font-size: 11.5px; color: var(--muted); }
 .pop button{ border: 0; background: none; color: var(--accent); font: 600 12.5px "Public Sans", sans-serif; cursor: pointer; padding: 2px; }
+.mxg .t td, .mxg .t thead th{ padding: 5px 3px; }
+.mxg .t th:first-child, .mxg .t td:first-child{ padding-left: 0; }
+.mxg .t th:last-child, .mxg .t td:last-child{ padding-right: 0; }
+.mxg .t thead th{ letter-spacing: 0.02em; }
+.mxg .t .sym-dots{ margin-left: 4px; gap: 2px; }
 @media (max-width: 1250px){ .cards{ grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 680px){
   .cards{ grid-template-columns: minmax(0, 1fr); }
@@ -572,7 +577,7 @@ code{
   <div class="pop" id="pop" role="dialog" aria-labelledby="popTitle" hidden></div>
   <div class="foot">
     <span>Bars: 20-day and 5-day lists take the largest moves up or down; bar lengths are to scale within one list</span>
-    <span>Generated 2026-12-31 13:14 Russia TZ 2 Standard Time &middot; <code>finviz/publish_v2.py</code></span>
+    <span>Generated 2026-12-31 13:15 Russia TZ 2 Standard Time &middot; <code>finviz/publish_v2.py</code></span>
   </div>
 </div>
 <script>
